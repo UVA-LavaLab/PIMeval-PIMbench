@@ -272,9 +272,9 @@ pimPerfEnergyBitSerial::getPerfEnergyForFunc2(PimCmdEnum cmdType, const pimObjIn
   return perf;
 }
 
-//! @brief  Perf energy model of bit-serial PIM for reduction sum
+//! @brief  Perf energy model of bit-serial PIM for reductions
 pimeval::perfEnergy
-pimPerfEnergyBitSerial::getPerfEnergyForReduction(PimCmdEnum cmdType, const pimObjInfo& obj, unsigned numPass) const
+pimPerfEnergyBitSerial::getPerfEnergyForReduction(PimCmdEnum cmdType, const pimObjInfo& obj, unsigned numPass, uint64_t numElementsInRange) const
 {
   double msRuntime = 0.0;
   double mjEnergy = 0.0;
@@ -319,30 +319,18 @@ pimPerfEnergyBitSerial::getPerfEnergyForReduction(PimCmdEnum cmdType, const pimO
         }
         case PimCmdEnum::REDMIN:
         case PimCmdEnum::REDMIN_RANGE:
-        {
-          // Reduction tree approach.
-          // `numpass` for one reduction min is halved because of the reduction tree based approach.
-          // The following does not consider the cost for data rearrangement. Ideally that should be considered.
-          // TODO: for ranged reduction, `numElements` should be the #elements in the range
-          unsigned levels = static_cast<unsigned>(std::ceil(std::log2(numElements))); // Tree depth
-          pimeval::perfEnergy perfEnergyBS = getPerfEnergyBitSerial(m_simTarget, cmdType, (std::ceil(numPass*1.0/2)), obj, obj, obj);
-          msRuntime = perfEnergyBS.m_msRuntime * levels;
-          mjEnergy = perfEnergyBS.m_mjEnergy * levels;
-          msRead = perfEnergyBS.m_msRead * levels;
-          msWrite = perfEnergyBS.m_msWrite * levels;
-          msCompute = perfEnergyBS.m_msCompute * levels;
-          totalOp += perfEnergyBS.m_totalOp * levels;
-          break;
-        }
         case PimCmdEnum::REDMAX:
         case PimCmdEnum::REDMAX_RANGE:
         {
-          // Reduction tree approach.
-          // `numpass` for one reduction min is halved because of the reduction tree based approach.
-          // The following does not consider the cost for data rearrangement. Ideally that should be considered.
-          // TODO: for ranged reduction, `numElements` should be the #elements in the range
-          unsigned levels = static_cast<unsigned>(std::ceil(std::log2(numElements))); // Tree depth
-          pimeval::perfEnergy perfEnergyBS = getPerfEnergyBitSerial(m_simTarget, cmdType, (std::ceil(numPass*1.0/2)), obj, obj, obj);
+          if (numElementsInRange <= 1) {
+            break;
+          }
+          // ceil(log2(n)) is the bit width of n - 1. Data rearrangement is not modeled.
+          unsigned levels = 0;
+          for (uint64_t remaining = numElementsInRange - 1; remaining != 0; remaining >>= 1) {
+            ++levels;
+          }
+          pimeval::perfEnergy perfEnergyBS = getPerfEnergyBitSerial(m_simTarget, cmdType, numPass / 2 + numPass % 2, obj, obj, obj);
           msRuntime = perfEnergyBS.m_msRuntime * levels;
           mjEnergy = perfEnergyBS.m_mjEnergy * levels;
           msRead = perfEnergyBS.m_msRead * levels;
