@@ -44,7 +44,7 @@ void usage()
   fprintf(stderr,
           "\nUsage:  ./km.out [options]"
           "\n"
-          "\n    -t    # of threads (default=8)"
+          "\n    -t    # of threads (default=OpenMP runtime setting)"
           "\n    -p    number of points (default=1024 points)"
           "\n    -k    value of K (default=20)"
           "\n    -d    number of features (default=2 dimensions)"
@@ -58,7 +58,7 @@ struct Params input_params(int argc, char **argv)
   p.numPoints = 1024;
   p.k = 20;
   p.dimension = 2;
-  p.numThreads = 8;
+  p.numThreads = omp_get_max_threads();
   p.maxItr = 5;
 
   int opt;
@@ -240,6 +240,7 @@ int main(int argc, char **argv)
   auto end = std::chrono::high_resolution_clock::now();
 
   std::chrono::duration<double, std::milli> elapsedTime = (end - start)/WARMUP;
+  cout << "OpenMP threads configured: " << p.numThreads << endl;
   cout << "Duration: " << std::fixed << std::setprecision(3) << elapsedTime.count() << " ms." << endl;
 
   return 0;

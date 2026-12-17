@@ -28,7 +28,7 @@ void usage()
   fprintf(stderr,
           "\nUsage:  ./axpy.out [options]"
           "\n"
-          "\n    -t    # of threads (default=8)"
+          "\n    -t    # of threads (default=OpenMP runtime setting)"
           "\n    -i    input size (default=65536 elements)"
           "\n");
 }
@@ -37,7 +37,7 @@ struct Params input_params(int argc, char **argv)
 {
   struct Params p;
   p.vectorSize = 65536;
-  p.n_threads = 8;
+  p.n_threads = omp_get_max_threads();
 
   int opt;
   while ((opt = getopt(argc, argv, "i:t:")) >= 0)
@@ -83,6 +83,7 @@ void axpy(int32_t a, const std::vector<int32_t>& x, std::vector<int32_t>& y)
 int main(int argc, char **argv)
 {
   struct Params p = input_params(argc, argv);
+  omp_set_num_threads(p.n_threads);
 
   uint64_t vectorSize = p.vectorSize;
 
@@ -103,6 +104,7 @@ int main(int argc, char **argv)
   auto end = std::chrono::high_resolution_clock::now();
 
   std::chrono::duration<double, std::milli> elapsedTime = (end - start)/WARMUP;
+  std::cout << "OpenMP threads configured: " << p.n_threads << std::endl;
   cout << "Duration: " << std::fixed << std::setprecision(3) << elapsedTime.count() << " ms." << endl;
 
   return 0;

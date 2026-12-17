@@ -48,7 +48,7 @@ void usage()
     fprintf(stderr,
             "\nUsage:  ./knn.out [options]"
             "\n"
-            "\n    -t    # of threads (default=8)"
+            "\n    -t    # of threads (default=OpenMP runtime setting)"
             "\n    -n    number of reference points (default=65536 points)"
             "\n    -m    number of query points (default=100 points)"
             "\n    -d    dimension (default=2)"
@@ -66,7 +66,7 @@ struct Params input_params(int argc, char **argv)
     p.numTestPoints = 100;
     p.dimension = 2;
     p.k = 20;
-    p.numThreads = 8;
+    p.numThreads = omp_get_max_threads();
     p.target = 1;
     p.inputTestFile = nullptr;
     p.inputDataFile = nullptr;
@@ -260,6 +260,7 @@ int main(int argc, char **argv)
     auto end = chrono::high_resolution_clock::now();
 
     chrono::duration<double, milli> elapsedTime = (end - start);
+    cout << "OpenMP threads configured: " << params.numThreads << endl;
     std::cout << "Duration: " << fixed << setprecision(3) << elapsedTime.count() << " ms." << endl;
     return 0;
 }
