@@ -253,6 +253,10 @@ pimDevice::pimCopyDeviceToMainWithType(PimCopyEnum copyType, PimObjId src, void*
 bool
 pimDevice::pimCopyDeviceToDevice(PimObjId src, PimObjId dest, uint64_t idxBegin, uint64_t idxEnd)
 {
+  if (!m_resMgr->isValidObjId(src)) {
+    std::printf("PIM-Error: Invalid PIM object ID %d as copy source\n", src);
+    return false;
+  }
   const pimObjInfo& obj = m_resMgr->getObjInfo(src);
   PimCopyEnum copyType = obj.isVLayout() ? PIM_COPY_V : PIM_COPY_H;
   std::unique_ptr<pimCmd> cmd =
