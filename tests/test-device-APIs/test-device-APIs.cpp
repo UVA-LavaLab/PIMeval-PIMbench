@@ -4,6 +4,7 @@
 // See the LICENSE file in the root of this repository for more details.
 
 #include "libpimeval.h"
+#include <array>
 #include <iostream>
 #include <cassert>
 #include <cstdlib>
@@ -61,6 +62,41 @@ void testDeviceAPIs(PimDeviceEnum deviceType)
   pimDeleteDevice();
 }
 
+void testCopyDeviceToDeviceInvalidIds()
+{
+  PimStatus status = pimCreateDevice(PIM_FUNCTIONAL, 1, 2, 16, 1024, 4096);
+  assert(status == PIM_OK);
+  std::array<int32_t, 4> input{1, 2, 3, 4};
+  std::array<int32_t, 4> result{};
+  const PimObjId src = pimAlloc(PIM_ALLOC_AUTO, input.size(), PIM_INT32);
+  const PimObjId dest = pimAllocAssociated(src, PIM_INT32);
+  assert(src != -1 && dest != -1);
+  status = pimCopyHostToDevice(input.data(), src);
+  assert(status == PIM_OK);
+  status = pimCopyDeviceToDevice(src, dest);
+  assert(status == PIM_OK);
+  const PimObjId narrowDest = pimAllocAssociated(src, PIM_INT8);
+  assert(narrowDest != -1);
+  status = pimCopyDeviceToDevice(src, narrowDest);
+  assert(status == PIM_ERROR);
+  status = pimFree(narrowDest);
+  assert(status == PIM_OK);
+  status = pimCopyDeviceToDevice(src, -1);
+  assert(status == PIM_ERROR);
+  status = pimFree(src);
+  assert(status == PIM_OK);
+  status = pimCopyDeviceToDevice(src, dest);
+  assert(status == PIM_ERROR);
+  status = pimCopyDeviceToDevice(-1, dest);
+  assert(status == PIM_ERROR);
+  status = pimCopyDeviceToHost(dest, result.data());
+  assert(status == PIM_OK);
+  assert(result == input);
+  status = pimFree(dest);
+  assert(status == PIM_OK);
+  pimDeleteDevice();
+}
+
 int main()
 {
   std::cout << "PIM Regression Test: Device Related APIs" << std::endl;
@@ -71,6 +107,7 @@ int main()
   testDeviceAPIs(PIM_FUNCTIONAL);
   testDeviceAPIs(PIM_DEVICE_AQUABOLT);
   testDeviceAPIs(PIM_DEVICE_AIM);
+  testCopyDeviceToDeviceInvalidIds();
 
   std::cout << "PIM Regression Test: Device Related APIs Passed!" << std::endl;
 

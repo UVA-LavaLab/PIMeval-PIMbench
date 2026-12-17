@@ -282,6 +282,9 @@ pimCmdCopy::sanityCheck() const
       std::printf("PIM-Error: PIM object IDs %d and %d are not associated for device-to-device copying\n", m_src, m_dest);
       return false;
     }
+    if (!isCompatibleType(objSrc, objDest)) {
+      return false;
+    }
     numElements = objSrc.getNumElements();
     break;
   }
