@@ -180,7 +180,7 @@ pimPerfEnergyAquabolt::getPerfEnergyForFunc2(PimCmdEnum cmdType, const pimObjInf
 
 //! @brief  Perf energy model of aquabolt PIM for reduction sum
 pimeval::perfEnergy
-pimPerfEnergyAquabolt::getPerfEnergyForReduction(PimCmdEnum cmdType, const pimObjInfo& obj, unsigned numPass) const
+pimPerfEnergyAquabolt::getPerfEnergyForReduction(PimCmdEnum cmdType, const pimObjInfo& obj, unsigned numPass, uint64_t) const
 {
   double msRuntime = 0.0;
   double mjEnergy = 0.0;
