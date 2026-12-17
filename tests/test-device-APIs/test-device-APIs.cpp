@@ -75,6 +75,12 @@ void testCopyDeviceToDeviceInvalidIds()
   assert(status == PIM_OK);
   status = pimCopyDeviceToDevice(src, dest);
   assert(status == PIM_OK);
+  const PimObjId narrowDest = pimAllocAssociated(src, PIM_INT8);
+  assert(narrowDest != -1);
+  status = pimCopyDeviceToDevice(src, narrowDest);
+  assert(status == PIM_ERROR);
+  status = pimFree(narrowDest);
+  assert(status == PIM_OK);
   status = pimCopyDeviceToDevice(src, -1);
   assert(status == PIM_ERROR);
   status = pimFree(src);
