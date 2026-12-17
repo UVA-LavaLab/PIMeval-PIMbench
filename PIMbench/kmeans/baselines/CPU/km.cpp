@@ -240,7 +240,7 @@ int main(int argc, char **argv)
   auto end = std::chrono::high_resolution_clock::now();
 
   std::chrono::duration<double, std::milli> elapsedTime = (end - start)/WARMUP;
-  cout << "OpenMP threads configured: " << p.numThreads << endl;
+  cout << "OpenMP threads configured: " << omp_get_max_threads() << endl;
   cout << "Duration: " << std::fixed << std::setprecision(3) << elapsedTime.count() << " ms." << endl;
 
   return 0;
